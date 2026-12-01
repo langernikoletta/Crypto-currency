@@ -10,33 +10,37 @@
     <header class="navbar">
         <div class="logo">📈 Forex<span>Hub</span></div>
         <nav class="nav-links">
-            <a href="#" class="active">Біржа</a>
-            <a href="#">Про нас</a>
-            <a href="#">Новини</a>
+            <a href="#" class="nav-link active" data-page="page-exchange">Біржа</a>
+            <a href="#" class="nav-link" data-page="page-about">Про нас</a>
+            <a href="#" class="nav-link" data-page="page-news">Новини</a>
         </nav>
         <div class="nav-actions">
-            <button class="theme-btn">☀️</button>
+            <button id="theme-toggle" class="theme-btn" title="Змінити тему">☀️</button>
             <button class="login-btn">Увійти</button>
         </div>
     </header>
 
-    <main class="hero-grid">
+    <main id="page-exchange" class="hero-grid page-section active">
         <section class="hero-info">
             <h1>Конвертер валют та біржа</h1>
             <p class="subtitle">Актуальні курси, швидкий обмін та зручна біржа валют у одному місці.</p>
-            
+
             <div class="features">
                 <div class="feature-item">🌐 <strong>+150</strong><br><span>валют</span></div>
                 <div class="feature-item">⚡ <strong>Миттєвий</strong><br><span>обмін</span></div>
                 <div class="feature-item">🛡️ <strong>Надійно</strong><br><span>і безпечно</span></div>
             </div>
         </section>
+
         <section class="card widget-card">
             <div class="widget-tabs">
-                <button class="tab-btn active" data-tab="exchange">⇄ Обмін валют</button>
+                <button class="tab-btn active" data-tab="exchange">⇄ Обмін</button>
                 <button class="tab-btn" data-tab="market">📊 Біржа</button>
                 <button class="tab-btn" data-tab="rates">📈 Курси</button>
+                <button class="tab-btn" data-tab="charts">📉 Графіки</button>
+                <button class="tab-btn" data-tab="history">🕒 Історія</button>
             </div>
+
             <div id="tab-exchange" class="tab-content active">
                 <div class="input-group">
                     <label>Віддаєте</label>
@@ -68,6 +72,7 @@
 
                 <button class="primary-btn" id="convert-btn">Обміняти</button>
             </div>
+
             <div id="tab-market" class="tab-content">
                 <h3>Криптовалюти (Біржа)</h3>
                 <table class="data-table">
@@ -78,10 +83,10 @@
                             <th>24г</th>
                         </tr>
                     </thead>
-                    <tbody id="crypto-market-body">
-                    </tbody>
+                    <tbody id="crypto-market-body"></tbody>
                 </table>
             </div>
+
             <div id="tab-rates" class="tab-content">
                 <h3>Усі курси валют</h3>
                 <table class="data-table">
@@ -92,12 +97,32 @@
                             <th>Продаж</th>
                         </tr>
                     </thead>
-                    <tbody id="fiat-market-body">
-
-                    </tbody>
+                    <tbody id="fiat-market-body"></tbody>
                 </table>
             </div>
+
+            <div id="tab-charts" class="tab-content">
+                <h3>Динаміка USD / UAH (7 днів)</h3>
+                <div class="chart-box">
+                    <div class="chart-bar" style="height: 60%;"><span>Пн</span></div>
+                    <div class="chart-bar" style="height: 75%;"><span>Вт</span></div>
+                    <div class="chart-bar" style="height: 68%;"><span>Ср</span></div>
+                    <div class="chart-bar" style="height: 85%;"><span>Чт</span></div>
+                    <div class="chart-bar" style="height: 80%;"><span>Пт</span></div>
+                    <div class="chart-bar" style="height: 92%;"><span>Сб</span></div>
+                    <div class="chart-bar active" style="height: 96%;"><span>Нд</span></div>
+                </div>
+                <p class="chart-info">Максимум за тиждень: <strong>42.05 UAH</strong></p>
+            </div>
+
+            <div id="tab-history" class="tab-content">
+                <h3>Історія операцій</h3>
+                <ul id="history-list" class="rates-list">
+                    <li><span>100 USD ➔ 4190.00 UAH</span> <strong class="up">Виконано</strong></li>
+                </ul>
+            </div>
         </section>
+
         <aside class="card sidebar-card">
             <h3>📊 Актуальні курси</h3>
             <ul class="rates-list">
@@ -108,8 +133,33 @@
                 <li><span>₿ BTC</span> <strong>118 750</strong> <span class="up">▲ +1.25%</span></li>
             </ul>
         </aside>
-
     </main>
+
+    <section id="page-about" class="page-section info-page">
+        <div class="card">
+            <h2>Про платформу ForexHub</h2>
+            <p class="subtitle">ForexHub — це вебсервіс для швидкого моніторингу валютних курсів, криптовалютного ринку та зручної конвертації валют.</p>
+            <div class="features">
+                <div class="feature-item">🌐 <strong>+150</strong><br><span>валют і пар</span></div>
+                <div class="feature-item">⚡ <strong>Миттєво</strong><br><span>перерахунок</span></div>
+                <div class="feature-item">🛡️ <strong>Прозорість</strong><br><span>актуальних даних</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-news" class="page-section info-page">
+        <div class="card">
+            <h2>Новини ринку</h2>
+            <div class="news-item">
+                <h4>Динаміка курсу USD / UAH</h4>
+                <p>Американський долар утримує стабільні позиції на готівковому та безготівковому ринку, реагуючи на макроекономічні показники.</p>
+            </div>
+            <div class="news-item">
+                <h4>Активність на ринку криптовалют</h4>
+                <p>Bitcoin та основні альткоїни демонструють помірну волатильність на тлі зростання інтересу трейдерів до цифрових активів.</p>
+            </div>
+        </div>
+    </section>
 
     <script src="script.js"></script>
 </body>

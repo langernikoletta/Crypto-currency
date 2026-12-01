@@ -5,6 +5,7 @@ body {
   line-height: 1.5;
   margin: 0;
   padding: 0;
+  transition: background-color 0.25s, color 0.25s;
 }
 
 header {
@@ -25,6 +26,28 @@ header a {
 header a:hover,
 header a.active {
   color: #ffffff;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-btn,
+.login-btn {
+  background-color: #1a172e;
+  color: #ffffff;
+  border: 1px solid #2e2a54;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.theme-btn:hover,
+.login-btn:hover {
+  border-color: #6344f5;
 }
 
 main {
@@ -59,9 +82,11 @@ h3 {
 }
 
 .tabs,
-.tab-buttons {
+.tab-buttons,
+.widget-tabs {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   background-color: #121022;
   padding: 6px;
   border-radius: 12px;
@@ -74,8 +99,9 @@ h3 {
   background-color: transparent;
   border: none;
   color: #9b97b2;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -211,4 +237,184 @@ button.primary-btn:hover,
 
 .tab-content.active {
   display: block;
+}
+
+.chart-box {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 150px;
+  background-color: #121022;
+  border: 1px solid #2e2a54;
+  border-radius: 12px;
+  padding: 20px 14px 28px;
+  margin-bottom: 14px;
+}
+
+.chart-bar {
+  width: 11%;
+  background-color: #2e2a54;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  transition: 0.3s;
+}
+
+.chart-bar:hover,
+.chart-bar.active {
+  background-color: #6344f5;
+}
+
+.chart-bar span {
+  position: absolute;
+  bottom: -22px;
+  font-size: 12px;
+  color: #9b97b2;
+}
+
+.chart-info {
+  font-size: 14px;
+  color: #9b97b2;
+  margin: 0;
+}
+
+.chart-info strong {
+  color: #ffffff;
+}
+
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: grid;
+}
+
+.info-page.active {
+  display: block;
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 6%;
+}
+
+.subtitle {
+  color: #9b97b2;
+  margin-bottom: 20px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.feature-item {
+  background-color: #121022;
+  border: 1px solid #2e2a54;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.feature-item span {
+  color: #9b97b2;
+  font-size: 14px;
+}
+
+.news-item {
+  padding: 16px 0;
+  border-bottom: 1px solid #232042;
+}
+
+.news-item:last-child {
+  border-bottom: none;
+}
+
+.news-item h4 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.news-item p {
+  margin: 0;
+  color: #9b97b2;
+}
+
+/* Світла тема */
+body.light-theme {
+  background-color: #f4f5fb;
+  color: #161426;
+}
+
+body.light-theme header {
+  border-bottom-color: #dcd9ee;
+}
+
+body.light-theme header a {
+  color: #5b5675;
+}
+
+body.light-theme header a:hover,
+body.light-theme header a.active {
+  color: #161426;
+}
+
+body.light-theme .theme-btn,
+body.light-theme .login-btn {
+  background-color: #ffffff;
+  color: #161426;
+  border-color: #d6d2ea;
+}
+
+body.light-theme .card {
+  background-color: #ffffff;
+  border-color: #e2dfef;
+}
+
+body.light-theme .tabs,
+body.light-theme .tab-buttons,
+body.light-theme .widget-tabs,
+body.light-theme .input-group,
+body.light-theme .chart-box,
+body.light-theme .feature-item {
+  background-color: #f4f5fb;
+  border-color: #e2dfef;
+}
+
+body.light-theme input[type="number"],
+body.light-theme input[type="text"],
+body.light-theme .rates-list li strong,
+body.light-theme .chart-info strong {
+  color: #161426;
+}
+
+body.light-theme select {
+  background-color: #e8e5f7;
+  color: #161426;
+}
+
+body.light-theme select option {
+  background-color: #ffffff;
+  color: #161426;
+}
+
+body.light-theme .rates-list li {
+  background-color: #f4f5fb;
+}
+
+body.light-theme .data-table th,
+body.light-theme .rates-list li span,
+body.light-theme .subtitle,
+body.light-theme .feature-item span,
+body.light-theme .news-item p,
+body.light-theme .chart-info,
+body.light-theme .chart-bar span {
+  color: #5b5675;
+}
+
+body.light-theme .data-table th,
+body.light-theme .data-table td,
+body.light-theme .news-item {
+  border-bottom-color: #e2dfef;
 }
