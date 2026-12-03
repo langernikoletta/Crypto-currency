@@ -43,13 +43,16 @@
 
             <div id="tab-exchange" class="tab-content active">
                 <div class="input-group">
-                    <label>Віддаєте</label>
+                    <label>Віддаєте: </label>
                     <div class="input-box">
                         <input type="number" id="amount-from" value="100">
                         <select id="currency-from">
-                            <option value="USD">🇺🇸 USD</option>
-                            <option value="EUR">🇪🇺 EUR</option>
-                            <option value="BTC">₿ BTC</option>
+                            <option value="UAH">UAH</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD" selected>USD</option>
+                            <option value="BTC">BTC</option>
+                            <option value="ETH">ETH</option>
+                            <option value="SOL">SOL</option>
                         </select>
                     </div>
                 </div>
@@ -59,13 +62,16 @@
                 </div>
 
                 <div class="input-group">
-                    <label>Отримуєте</label>
+                    <label>Отримуєте: </label>
                     <div class="input-box">
                         <input type="number" id="amount-to" value="4200.00" readonly>
                         <select id="currency-to">
-                            <option value="UAH">🇺🇦 UAH</option>
-                            <option value="USD">🇺🇸 USD</option>
-                            <option value="EUR">🇪🇺 EUR</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                            <option value="UAH">UAH</option>
+                            <option value="BTC">BTC</option>
+                            <option value="ETH">ETH</option>
+                            <option value="SOL" selected>SOL</option>
                         </select>
                     </div>
                 </div>
@@ -125,7 +131,7 @@
 
         <aside class="card sidebar-card">
             <h3>📊 Актуальні курси</h3>
-            <ul class="rates-list">
+            <ul id="actual-rates-list" class="rates-list">
                 <li><span>🇺🇸 USD</span> <strong>41.90</strong> <span class="up">▲ +0.12</span></li>
                 <li><span>🇪🇺 EUR</span> <strong>47.50</strong> <span class="up">▲ +0.08</span></li>
                 <li><span>🇬🇧 GBP</span> <strong>55.20</strong> <span class="down">▼ -0.10</span></li>

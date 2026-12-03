@@ -23,11 +23,70 @@ const swapBtn = document.getElementById('swap-btn');
 const convertBtn = document.getElementById('convert-btn');
 const historyList = document.getElementById('history-list');
 
-const ratesToUSD = {
-    USD: 1,
-    EUR: 1.13,
-    UAH: 0.0238,
-    BTC: 118750
+const ratesInUsd = {
+  USD: 1,
+  BTC: 0,
+  ETH: 0,
+  SOL: 0,
+  EUR: 0,
+  UAH: 0,
+  PLN: 0,
+};
+
+async function loadRates() {
+    const yesterday = new Date(Date.now() - 86400000);
+    const yyyy = yesterday.getFullYear();
+    const mm = String(yesterday.getMonth() + 1).padStart(2, '0');
+    const dd = String(yesterday.getDate()).padStart(2, '0');
+    const yesterdayStr = `${yyyy}${mm}${dd}`;
+    const [cryptoResponse, fiatResponse, nbuTodayRes, nbuYesterdayRes] = await Promise.all([
+        fetch('https://api.bybit.com/v5/market/tickers?category=spot'),
+        fetch('https://open.er-api.com/v6/latest/USD'),
+        fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'),
+        fetch(`https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${yesterdayStr}&json`)
+    ]);
+
+    const cryptoRates = await cryptoResponse.json();
+    const fiatRates = await fiatResponse.json();
+    const nbuToday = await nbuTodayRes.json();
+    const nbuYesterday = await nbuYesterdayRes.json();
+    
+    const getCryptoInfo = (symbol) => {
+        const pair = cryptoRates.result.list.find(item => item.symbol === symbol);
+        return {
+            price: parseFloat(pair.lastPrice),
+            change: parseFloat(pair.price24hPcnt) * 100
+        };
+    };
+    const getFiatInfo = (currency) => {
+        const rate = fiatRates.rates[currency];
+        return {
+            price: 1 / rate,
+            change: 0 // Placeholder, as fiat API doesn't provide change percentage
+        };
+    }
+
+    const btc = getCryptoInfo('BTCUSDT');
+    const eth = getCryptoInfo('ETHUSDT');
+    const sol = getCryptoInfo('SOLUSDT');
+
+    ratesInUsd.BTC = btc.price;
+    ratesInUsd.ETH = eth.price;
+    ratesInUsd.SOL = sol.price;
+    ratesInUsd.UAH = 1 / fiatRates.rates.UAH;
+    ratesInUsd.EUR = 1 / fiatRates.rates.EUR;
+    ratesInUsd.PLN = 1 / fiatRates.rates.PLN;
+
+    calculateExchange()
+
+    loadCryptoMarket([
+            {name: 'Bitcoin (BTC)', ...btc},
+            {name: 'Ethereum (ETH)', ...eth},
+            {name: 'Solana (SOL)', ...sol}
+    ])
+
+    loadFiatMarket(fiatRates.rates);
+    loadActualCourses(nbuToday, nbuYesterday, btc);
 };
 
 function calculateExchange() {
@@ -35,8 +94,8 @@ function calculateExchange() {
     const from = currencyFrom.value;
     const to = currencyTo.value;
 
-    const inUSD = val * ratesToUSD[from];
-    const result = inUSD / ratesToUSD[to];
+    const inUSD = val * ratesInUsd[from];
+    const result = inUSD / ratesInUsd[to];
 
     amountTo.value = result.toFixed(2);
 }
@@ -45,14 +104,16 @@ amountFrom.addEventListener('input', calculateExchange);
 currencyFrom.addEventListener('change', calculateExchange);
 currencyTo.addEventListener('change', calculateExchange);
 
-if (swapBtn) {
-    swapBtn.addEventListener('click', () => {
-        const temp = currencyFrom.value;
-        currencyFrom.value = currencyTo.value;
-        currencyTo.value = temp;
-        calculateExchange();
-    });
+const swap = () => {
+    const tempCurrency = currencyFrom.value;
+    const tempAmount = amountFrom.value;
+    currencyFrom.value = currencyTo.value;
+    amountFrom.value = amountTo.value;
+    currencyTo.value = tempCurrency;
+    amountTo.value = tempAmount
+    calculateExchange();
 }
+swapBtn.addEventListener('click', swap);
 
 if (convertBtn && historyList) {
     convertBtn.addEventListener('click', () => {
@@ -71,40 +132,86 @@ if (convertBtn && historyList) {
     });
 }
 
-function loadCryptoMarket() {
+function loadCryptoMarket(coins) {
     const tbody = document.getElementById('crypto-market-body');
     if (!tbody) return;
+    tbody.innerHTML = coins.map(coin => {
+        const isUp = coin.change >= 0;
+        const sign = isUp ? '+' : '';
+        const formattedPrice = coin.price.toLocaleString('en-US', {
+            minimumFractionDigits: coin.price < 10 ? 2 : 0,
+            maximumFractionDigits: 2
+        });
 
-    const demoCrypto = [
-        { name: 'Bitcoin (BTC)', price: '118,750', change: '+1.25%', isUp: true },
-        { name: 'Ethereum (ETH)', price: '3,520', change: '+0.85%', isUp: true },
-        { name: 'Solana (SOL)', price: '185', change: '-0.40%', isUp: false }
-    ];
-
-    tbody.innerHTML = demoCrypto.map(coin => `
+        return`
         <tr>
             <td><strong>${coin.name}</strong></td>
-            <td>$${coin.price}</td>
-            <td class="${coin.isUp ? 'up' : 'down'}">${coin.change}</td>
+            <td>$${formattedPrice}</td>
+            <td class="${isUp ? 'up' : 'down'}">${sign}${coin.change.toFixed(2)}%</td>
         </tr>
-    `).join('');
+    `}).join('');
 }
 
-function loadFiatMarket() {
+function loadActualCourses(nbuToday, nbuYesterday, btc) {
+    const ratesList = document.getElementById('actual-rates-list');
+    if (!ratesList) return;
+
+    const getFiatStats = (code, label) => {
+        const todayItem = nbuToday.find(item => item.cc === code);
+        const yestItem = nbuYesterday.find(item => item.cc === code);
+
+        const rate = todayItem ? todayItem.rate : 0;
+        const diff = (todayItem && yestItem) ? (todayItem.rate - yestItem.rate) : 0;
+
+        return { name: label, rate, diff, isPercent: false };
+    };
+
+    const courses = [
+        getFiatStats('USD', 'US USD'),
+        getFiatStats('EUR', 'EU EUR'),
+        getFiatStats('GBP', 'GB GBP'),
+        getFiatStats('PLN', 'PL PLN'),
+        { name: '₿ BTC', rate: btc.price, diff: btc.change, isPercent: true }
+    ];
+
+    ratesList.innerHTML = courses.map(course => {
+        const isUp = course.diff >= 0;
+        const arrow = isUp ? '▲' : '▼';
+        const sign = isUp ? '+' : '';
+        const suffix = course.isPercent ? '%' : '';
+        const formattedRate = course.rate.toLocaleString('ru-RU', {
+            minimumFractionDigits: course.isPercent ? 0 : 2,
+            maximumFractionDigits: course.isPercent ? 0 : 2
+        });
+
+        return `
+        <li>
+            <span>${course.name}</span>
+            <strong>${formattedRate}</strong>
+            <span class="${isUp ? 'up' : 'down'}">${arrow} ${sign}${course.diff.toFixed(2)}${suffix}</span>
+        </li>
+        `;}).join('');
+}
+
+function loadFiatMarket(rates) {
     const tbody = document.getElementById('fiat-market-body');
     if (!tbody) return;
 
-    const demoFiat = [
-        { pair: 'USD / UAH', buy: '41.80', sell: '42.10' },
-        { pair: 'EUR / UAH', buy: '47.20', sell: '47.70' },
-        { pair: 'PLN / UAH', buy: '10.75', sell: '11.05' }
+    const usdToUah = rates.UAH;
+    const eurToUah = rates.UAH / rates.EUR;
+    const plnToUah = rates.UAH / rates.PLN;
+
+    const pairs = [
+        { pair: 'USD / UAH', rate: usdToUah},
+        { pair: 'EUR / UAH', rate: eurToUah},
+        { pair: 'PLN / UAH', rate: plnToUah}
     ];
 
-    tbody.innerHTML = demoFiat.map(item => `
+    tbody.innerHTML = pairs.map(item => `
         <tr>
             <td><strong>${item.pair}</strong></td>
-            <td>${item.buy}</td>
-            <td>${item.sell}</td>
+            <td>${(item.rate * 0.995).toFixed(2)}</td>
+            <td>${(item.rate * 1.005).toFixed(2)}</td>
         </tr>
     `).join('');
 }
@@ -148,6 +255,4 @@ if (themeBtn) {
     });
 }
 
-calculateExchange();
-loadCryptoMarket();
-loadFiatMarket();
+loadRates();
