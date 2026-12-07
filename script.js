@@ -58,13 +58,6 @@ async function loadRates() {
             change: parseFloat(pair.price24hPcnt) * 100
         };
     };
-    const getFiatInfo = (currency) => {
-        const rate = fiatRates.rates[currency];
-        return {
-            price: 1 / rate,
-            change: 0 // Placeholder, as fiat API doesn't provide change percentage
-        };
-    }
 
     const btc = getCryptoInfo('BTCUSDT');
     const eth = getCryptoInfo('ETHUSDT');
@@ -115,6 +108,7 @@ const swap = () => {
 }
 swapBtn.addEventListener('click', swap);
 
+let canConvert = true;
 if (convertBtn && historyList) {
     convertBtn.addEventListener('click', () => {
         calculateExchange();
@@ -124,11 +118,25 @@ if (convertBtn && historyList) {
         const valTo = amountTo.value;
         const currTo = currencyTo.value;
 
-        if (valFrom <= 0) return;
+        if (valFrom <= 0) {
+            showPopUp('Введіть суму для обміну!', true);
+            return;
+        }
+
+        if (!canConvert) {
+            return;
+        };
 
         const li = document.createElement('li');
         li.innerHTML = `<span>${valFrom} ${currFrom} ➔ ${valTo} ${currTo}</span> <strong class="up">Щойно</strong>`;
         historyList.prepend(li);
+
+        showPopUp(`Успішно обміняно: ${valFrom} ${currFrom} ➔ ${valTo} ${currTo}`);
+
+        canConvert = false;
+        setTimeout(() => {
+            canConvert = true;
+        }, 3000)
     });
 }
 
@@ -179,7 +187,7 @@ function loadActualCourses(nbuToday, nbuYesterday, btc) {
         const arrow = isUp ? '▲' : '▼';
         const sign = isUp ? '+' : '';
         const suffix = course.isPercent ? '%' : '';
-        const formattedRate = course.rate.toLocaleString('ru-RU', {
+        const formattedRate = course.rate.toLocaleString({
             minimumFractionDigits: course.isPercent ? 0 : 2,
             maximumFractionDigits: course.isPercent ? 0 : 2
         });
@@ -219,6 +227,67 @@ function loadFiatMarket(rates) {
 const navLinks = document.querySelectorAll('.nav-link');
 const pageSections = document.querySelectorAll('.page-section');
 
+async function loadCharts() {
+    const chartBox = document.getElementById('chart-box');
+    const chartMax = document.getElementById('chart-max');
+
+    const res = await fetch('https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=D&limit=7');
+    const data = await res.json();
+    const candles = data.result.list.reverse();
+
+    const days = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const prices = candles.map(item => parseFloat(item[4]));
+    const maxPrice = Math.max(...prices);
+    const minPrice = Math.min(...prices);
+
+    if (chartMax) {
+        chartMax.textContent = Math.round(maxPrice).toLocaleString({style: 'currency', currency: 'USD'});
+    }
+
+    chartBox.innerHTML = candles.map((item, index) => {
+        const price = parseFloat(item[4]);
+        const date = new Date(parseInt(item[0]));
+        const dayName = days[date.getDay()];
+
+        const percent = 40 + ((price - minPrice) / (maxPrice - minPrice)) * 56;
+        const isLast = index === candles.length - 1;
+
+        return `
+            <div class="chart-bar ${isLast ? 'active' : ''}" 
+                 style="height: ${percent.toFixed(0)}%;" 
+                 title="$${Math.round(price).toLocaleString('ru-RU')}">
+                <span>${dayName}</span>
+            </div>
+        `;  
+    }).join('');
+}
+
+let popUpTimer;
+function showPopUp (message, isError = false) {
+    let popUp = document.getElementById('popup-box');
+    if (!popUp) {
+        popUp = document.createElement('div');
+        popUp.id = 'popup-box';
+        popUp.className = 'popup-notification';
+        document.body.appendChild(popUp);
+    }
+
+    popUp.textContent = message;
+    if (isError) {
+        popUp.classList.add('error');
+    } else {
+        popUp.classList.remove('error');
+    }
+    setTimeout(() => {
+        popUp.classList.add('show');
+    }, 10);
+
+    clearTimeout(popUpTimer);
+    popUpTimer = setTimeout(() => {
+        popUp.classList.remove('show');
+    }, 3000);
+}
+
 navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -256,3 +325,4 @@ if (themeBtn) {
 }
 
 loadRates();
+loadCharts();

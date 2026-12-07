@@ -452,3 +452,36 @@ body.light-theme .data-table td,
 body.light-theme .news-item {
   border-bottom-color: #e2dfef;
 }
+
+.popup-notification {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1e1b2e;
+    color: #ffffff;
+    border-left: 4px solid #7c5dfa;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    z-index: 100;
+    
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.popup-notification.error {
+    border-left-color: #ef4444;
+}
+
+.popup-notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+body.light-theme .popup-notification {
+    background: #ffffff;
+    color: #1a1a2e;
+}
